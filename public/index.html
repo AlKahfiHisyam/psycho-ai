@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Psiko.ai - Personality Quiz</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #0a0e27;
+      background-image: 
+        radial-gradient(2px 2px at 20% 30%, #eeeeff, rgba(255, 255, 255, 0)),
+        radial-gradient(2px 2px at 60% 70%, #fff1f0, rgba(255, 255, 255, 0)),
+        radial-gradient(1px 1px at 50% 50%, #ffffff, rgba(255, 255, 255, 0)),
+        radial-gradient(1px 1px at 80% 10%, #ffaa00, rgba(255, 255, 255, 0)),
+        radial-gradient(2px 2px at 90% 60%, #ff00ff, rgba(255, 255, 255, 0)),
+        radial-gradient(1px 1px at 30% 80%, #00ffff, rgba(255, 255, 255, 0)),
+        radial-gradient(1px 1px at 40% 40%, #00ff00, rgba(255, 255, 255, 0)),
+        radial-gradient(2px 2px at 70% 85%, #ff6b9d, rgba(255, 255, 255, 0)),
+        radial-gradient(1px 1px at 10% 60%, #c44569, rgba(255, 255, 255, 0)),
+        radial-gradient(1px 1px at 75% 25%, #667eea, rgba(255, 255, 255, 0));
+      background-size: 
+        200% 200%,
+        150% 150%,
+        180% 180%,
+        160% 160%,
+        190% 190%,
+        170% 170%,
+        210% 210%,
+        155% 155%,
+        195% 195%,
+        175% 175%;
+      background-position: 
+        0% 0%,
+        20% 50%,
+        40% 80%,
+        60% 20%,
+        80% 70%,
+        30% 30%,
+        50% 60%,
+        70% 40%,
+        10% 20%,
+        90% 80%;
+      background-attachment: fixed;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: rgba(20, 25, 50, 0.85);
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(102, 126, 234, 0.15);
+      max-width: 600px;
+      width: 100%;
+      padding: 40px;
+      border: 1px solid rgba(102, 126, 234, 0.2);
+      backdrop-filter: blur(10px);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .header h1 {
+      color: #667eea;
+      font-size: 28px;
+      margin-bottom: 10px;
+      text-shadow: 0 0 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .header p {
+      color: #b0b8ff;
+      font-size: 14px;
+    }
+
+    /* Biodata Form */
+    .biodata-form {
+      display: none;
+    }
+
+    .biodata-form.active {
+      display: block;
+    }
+
+    /* Quiz Form */
+    .quiz-form {
+      display: none;
+    }
+
+    .quiz-form.active {
+      display: block;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #e0e0e0;
+      border-radius: 3px;
+      margin-bottom: 30px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      transition: width 0.3s ease;
+    }
+
+    .progress-text {
+      text-align: center;
+      font-size: 12px;
+      color: #a0a8d0;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #e0e6ff;
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="email"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid rgba(102, 126, 234, 0.3);
+      border-radius: 6px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+      background: rgba(255, 255, 255, 0.05);
+      color: #e0e6ff;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-group .error {
+      color: #e74c3c;
+      font-size: 12px;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .form-group.has-error input {
+      border-color: #e74c3c;
+    }
+
+    .form-group.has-error .error {
+      display: block;
+    }
+
+    .biodata-info {
+      background: rgba(102, 126, 234, 0.1);
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      color: #b0b8ff;
+      border-left: 3px solid #667eea;
+    }
+
+    .biodata-info strong {
+      color: #667eea;
+    }
+
+    .question {
+      margin-bottom: 30px;
+      display: none;
+    }
+
+    .question.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .question h3 {
+      color: #e0e6ff;
+      font-size: 16px;
+      margin-bottom: 15px;
+      line-height: 1.5;
+    }
+
+    .question-number {
+      font-size: 12px;
+      color: #7a82b0;
+      margin-bottom: 10px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+    }
+
+    .option input[type="radio"] {
+      margin-right: 10px;
+      cursor: pointer;
+      width: 18px;
+      height: 18px;
+      accent-color: #667eea;
+    }
+
+    .option label {
+      cursor: pointer;
+      margin: 0;
+      font-weight: 400;
+      color: #b0b8ff;
+      flex: 1;
+      padding: 10px;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+
+    .option input[type="radio"]:checked + label {
+      background: rgba(102, 126, 234, 0.2);
+      color: #667eea;
+      font-weight: 500;
+    }
+
+    /* Results */
+    .results {
+      display: none;
+      text-align: center;
+    }
+
+    .results.active {
+      display: block;
+    }
+
+    .result-header {
+      margin-bottom: 30px;
+    }
+
+    .result-header h2 {
+      color: #667eea;
+      font-size: 24px;
+      margin-bottom: 10px;
+      text-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .personality-type {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      padding: 20px;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .result-details {
+      background: rgba(102, 126, 234, 0.05);
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      text-align: left;
+      border: 1px solid rgba(102, 126, 234, 0.15);
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+    }
+
+    .result-row:last-child {
+      border-bottom: none;
+    }
+
+    .result-label {
+      color: #a0a8d0;
+      font-weight: 500;
+    }
+
+    .result-value {
+      color: #667eea;
+      font-weight: 600;
+    }
+
+    .personality-description {
+      background: rgba(102, 126, 234, 0.08);
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      text-align: left;
+      color: #b0b8ff;
+      line-height: 1.6;
+      font-size: 14px;
+      border-left: 3px solid #667eea;
+    }
+
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto 20px;
+      font-size: 32px;
+      font-weight: bold;
+    }
+
+    .score-label {
+      color: #999;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .admin-link {
+      margin-top: 30px;
+      padding-top: 30px;
+      border-top: 1px solid #ddd;
+    }
+
+    .admin-link a {
+      color: #667eea;
+      text-decoration: none;
+      font-size: 14px;
+      padding: 10px 20px;
+      border: 1px solid #667eea;
+      border-radius: 6px;
+      display: inline-block;
+      transition: all 0.2s;
+    }
+
+    .admin-link a:hover {
+      background: #667eea;
+      color: white;
+    }
+
+    /* Buttons */
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 30px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    .btn-secondary:hover {
+      background: #e0e0e0;
+    }
+
+    .btn-small {
+      padding: 8px 16px;
+      font-size: 12px;
+    }
+
+    .btn-success {
+      background: #27ae60;
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #229954;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(39, 174, 96, 0.3);
+    }
+
+    /* Admin Page */
+    .admin-container {
+      display: none;
+    }
+
+    .admin-container.active {
+      display: block;
+    }
+
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .admin-header h1 {
+      color: #667eea;
+      font-size: 24px;
+      text-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .results-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+
+    .results-table thead {
+      background: rgba(102, 126, 234, 0.1);
+    }
+
+    .results-table th {
+      padding: 12px;
+      text-align: left;
+      color: #667eea;
+      font-weight: 600;
+      font-size: 14px;
+      border-bottom: 2px solid rgba(102, 126, 234, 0.2);
+    }
+
+    .results-table td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+      font-size: 14px;
+      color: #b0b8ff;
+    }
+
+    .results-table tr:hover {
+      background: rgba(102, 126, 234, 0.08);
+    }
+
+    .score-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .score-badge.high {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .score-badge.medium {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .score-badge.low {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 40px 20px;
+      color: #7a82b0;
+    }
+
+    .alert {
+      padding: 12px 15px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    .alert-success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .alert-error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 20px;
+      }
+
+      .header h1 {
+        font-size: 20px;
+      }
+
+      .results-table {
+        font-size: 12px;
+      }
+
+      .results-table th,
+      .results-table td {
+        padding: 8px;
+      }
+
+      .button-group {
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Biodata Form -->
+    <div class="biodata-form active">
+      <div class="header">
+        <h1>Psiko.ai</h1>
+        <p>Tes Kepribadian Anda</p>
+      </div>
+
+      <div id="biodataAlert"></div>
+
+      <form id="biodataForm">
+        <h3 style="color: #667eea; margin-bottom: 20px; text-align: center;">Langkah 1: Data Pribadi</h3>
+        
+        <div class="form-group">
+          <label for="name">Nama Lengkap *</label>
+          <input type="text" id="name" name="name" required>
+          <div class="error">Nama harus diisi</div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email *</label>
+          <input type="email" id="email" name="email" required>
+          <div class="error">Email harus diisi dengan format yang benar</div>
+        </div>
+
+        <div class="button-group">
+          <button type="submit" class="btn-primary">Mulai Tes →</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Quiz Form -->
+    <div class="quiz-form">
+      <div class="header">
+        <h1>Psiko.ai</h1>
+        <p>Tes Kepribadian Anda</p>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+
+      <div class="progress-text">
+        <span id="progressText">Pertanyaan 1 dari 8</span>
+      </div>
+
+      <div class="biodata-info">
+        <strong id="biodataName"></strong><br>
+        <strong id="biodataEmail"></strong>
+      </div>
+
+      <form id="quizForm">
+        <!-- Questions -->
+        <div id="questionsContainer"></div>
+
+        <div class="button-group">
+          <button type="button" class="btn-secondary" id="prevBtn" onclick="previousQuestion()">← Sebelumnya</button>
+          <button type="button" class="btn-primary" id="nextBtn" onclick="nextQuestion()">Lanjutkan →</button>
+          <button type="submit" class="btn-primary" id="submitBtn" style="display: none;">Serahkan Jawaban</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Results -->
+    <div class="results" id="results">
+      <div class="result-header">
+        <h2>Hasil Tes Kepribadian Anda</h2>
+        <p style="color: #b0b8ff;">Analisis kepribadian telah selesai</p>
+      </div>
+
+      <div class="score-circle" id="scoreCircle"></div>
+
+      <div class="personality-type" id="personalityType"></div>
+
+      <div class="personality-description" id="personalityDescription"></div>
+
+      <div class="result-details">
+        <div class="result-row">
+          <span class="result-label">Nama:</span>
+          <span class="result-value" id="resultName"></span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Email:</span>
+          <span class="result-value" id="resultEmail"></span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Skor:</span>
+          <span class="result-value" id="resultScore"></span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Persentase:</span>
+          <span class="result-value" id="resultPercentage"></span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Tipe Kepribadian:</span>
+          <span class="result-value" id="resultPersonalityType"></span>
+        </div>
+      </div>
+
+      <div id="resultAlert"></div>
+
+      <div class="button-group">
+        <button type="button" class="btn-success" id="sendEmailBtn" onclick="sendEmailResults()">📧 Kirim ke Email</button>
+        <button type="button" class="btn-primary" onclick="restartQuiz()">Mulai Ulang</button>
+      </div>
+
+      <div class="admin-link">
+        <a href="#" onclick="goToAdmin(); return false;">Lihat Hasil Semua Peserta →</a>
+      </div>
+    </div>
+
+    <!-- Admin Page -->
+    <div class="admin-container" id="adminContainer">
+      <div class="admin-header">
+        <h1>Dashboard Admin</h1>
+        <button class="btn-secondary btn-small" onclick="backToQuiz()">← Kembali</button>
+      </div>
+
+      <div id="resultsContent"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentQuestion = 0;
+    let answers = [];
+    let questions = [];
+    let userData = {
+      name: '',
+      email: ''
+    };
+    let resultData = null;
+
+    const API_URL = 'http://localhost:8000/api';
+    const FORMSPREE_URL = 'https://formspree.io/f/xwvblllz';
+
+    // Personality types and descriptions
+    const personalityTypes = {
+      ekstrovert: {
+        title: 'Ekstrovert & Optimis',
+        description: 'Anda adalah seseorang yang ramah, terbuka, dan bersemangat dalam berinteraksi dengan orang lain. Anda menyukai tantangan baru, adaptif terhadap perubahan, dan memiliki kemampuan leadership yang baik. Kepribadian Anda cenderung positif dan energik, menjadikan Anda pemimpin yang inspiratif dalam berbagai situasi.'
+      },
+      seimbang: {
+        title: 'Seimbang & Adaptif',
+        description: 'Anda memiliki kepribadian yang fleksibel dan dapat menyesuaikan diri dengan berbagai situasi. Anda mempunyai keseimbangan antara kehidupan sosial dan personal, serta mampu mengelola emosi dengan baik. Anda adalah problem solver yang baik dan dapat bekerja efektif baik dalam tim maupun sendiri.'
+      },
+      introvert: {
+        title: 'Introvert & Hati-hati',
+        description: 'Anda adalah pemikir yang dalam, lebih suka bekerja secara individual, dan mempertimbangkan keputusan dengan matang. Anda memiliki kekuatan dalam fokus dan konsentrasi, serta pendekatan yang cermat terhadap tantangan. Anda lebih nyaman dengan lingkungan yang tenang namun tetap dapat berkolaborasi dengan baik.'
+      }
+    };
+
+    async function loadQuestions() {
+      try {
+        const response = await fetch(`${API_URL}/questions`);
+        questions = await response.json();
+        answers = new Array(questions.length).fill(null);
+      } catch (error) {
+        console.error('Error loading questions:', error);
+      }
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = '';
+
+      questions.forEach((question, index) => {
+        const questionDiv = document.createElement('div');
+        questionDiv.className = `question ${index === currentQuestion ? 'active' : ''}`;
+        questionDiv.innerHTML = `
+          <div class="question-number">Pertanyaan ${index + 1} dari ${questions.length}</div>
+          <h3>${question.text}</h3>
+          <div class="options">
+            ${question.options.map((option, optionIndex) => `
+              <div class="option">
+                <input 
+                  type="radio" 
+                  id="option_${index}_${optionIndex}" 
+                  name="question_${index}" 
+                  value="${optionIndex}"
+                  ${answers[index] === optionIndex ? 'checked' : ''}
+                  onchange="selectAnswer(${index}, ${optionIndex})"
+                >
+                <label for="option_${index}_${optionIndex}">${option}</label>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(questionDiv);
+      });
+
+      updateProgress();
+      updateButtons();
+    }
+
+    function selectAnswer(questionIndex, optionIndex) {
+      answers[questionIndex] = optionIndex;
+      updateButtons();
+    }
+
+    function nextQuestion() {
+      if (answers[currentQuestion] !== null) {
+        if (currentQuestion < questions.length - 1) {
+          currentQuestion++;
+          renderQuestions();
+        }
+      }
+    }
+
+    function previousQuestion() {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        renderQuestions();
+      }
+    }
+
+    function updateProgress() {
+      const progress = ((currentQuestion + 1) / questions.length) * 100;
+      document.getElementById('progressFill').style.width = progress + '%';
+      document.getElementById('progressText').textContent = `Pertanyaan ${currentQuestion + 1} dari ${questions.length}`;
+    }
+
+    function updateButtons() {
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const submitBtn = document.getElementById('submitBtn');
+
+      prevBtn.disabled = currentQuestion === 0;
+
+      if (currentQuestion === questions.length - 1) {
+        nextBtn.style.display = 'none';
+        submitBtn.style.display = 'inline-block';
+      } else {
+        nextBtn.style.display = 'inline-block';
+        submitBtn.style.display = 'none';
+      }
+
+      nextBtn.disabled = answers[currentQuestion] === null;
+    }
+
+    // Biodata Form Handler
+    document.getElementById('biodataForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const nameInput = document.getElementById('name');
+      const emailInput = document.getElementById('email');
+      const nameGroup = nameInput.parentElement;
+      const emailGroup = emailInput.parentElement;
+
+      // Reset error states
+      nameGroup.classList.remove('has-error');
+      emailGroup.classList.remove('has-error');
+
+      let isValid = true;
+
+      // Validate name
+      if (!nameInput.value.trim()) {
+        nameGroup.classList.add('has-error');
+        isValid = false;
+      }
+
+      // Validate email
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailInput.value.trim() || !emailRegex.test(emailInput.value)) {
+        emailGroup.classList.add('has-error');
+        isValid = false;
+      }
+
+      if (!isValid) {
+        return;
+      }
+
+      // Store biodata
+      userData.name = nameInput.value.trim();
+      userData.email = emailInput.value.trim();
+
+      // Show quiz and hide biodata
+      document.querySelector('.biodata-form').classList.remove('active');
+      document.querySelector('.quiz-form').classList.add('active');
+
+      // Display biodata in quiz
+      document.getElementById('biodataName').textContent = 'Nama: ' + userData.name;
+      document.getElementById('biodataEmail').textContent = 'Email: ' + userData.email;
+
+      // Load and render questions
+      loadQuestions().then(() => {
+        currentQuestion = 0;
+        renderQuestions();
+      });
+    });
+
+    async function submitQuiz(e) {
+      e.preventDefault();
+
+      if (answers.includes(null)) {
+        alert('Semua pertanyaan harus dijawab!');
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_URL}/submit`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            name: userData.name,
+            email: userData.email,
+            answers
+          })
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          resultData = result;
+          showResults(result);
+        } else {
+          alert('Terjadi kesalahan: ' + result.error);
+        }
+      } catch (error) {
+        console.error('Error submitting quiz:', error);
+        alert('Terjadi kesalahan saat mengirim jawaban');
+      }
+    }
+
+    function showResults(result) {
+      document.querySelector('.quiz-form').classList.remove('active');
+      document.getElementById('results').classList.add('active');
+
+      document.getElementById('scoreCircle').textContent = result.percentage + '%';
+      document.getElementById('personalityType').textContent = result.personalityType;
+      
+      // Get personality details
+      let personalityKey = 'seimbang';
+      if (result.percentage >= 75) {
+        personalityKey = 'ekstrovert';
+      } else if (result.percentage < 50) {
+        personalityKey = 'introvert';
+      }
+
+      const personality = personalityTypes[personalityKey];
+      document.getElementById('personalityDescription').innerHTML = `
+        <strong>${personality.title}</strong><br><br>
+        ${personality.description}
+      `;
+
+      // Display result details
+      document.getElementById('resultName').textContent = userData.name;
+      document.getElementById('resultEmail').textContent = userData.email;
+      document.getElementById('resultScore').textContent = result.score + ' dari ' + result.total;
+      document.getElementById('resultPercentage').textContent = result.percentage + '%';
+      document.getElementById('resultPersonalityType').textContent = result.personalityType;
+    }
+
+    async function sendEmailResults() {
+      const sendBtn = document.getElementById('sendEmailBtn');
+      const resultAlert = document.getElementById('resultAlert');
+
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'Mengirim...';
+
+      try {
+        const emailData = {
+          name: userData.name,
+          email: userData.email,
+          personalityType: resultData.personalityType,
+          score: resultData.score,
+          total: resultData.total,
+          percentage: resultData.percentage
+        };
+
+        const response = await fetch(FORMSPREE_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(emailData)
+        });
+
+        if (response.ok) {
+          resultAlert.innerHTML = '<div class="alert alert-success">✓ Hasil telah berhasil dikirim ke email Anda!</div>';
+          sendBtn.textContent = '📧 Kirim ke Email';
+        } else {
+          resultAlert.innerHTML = '<div class="alert alert-error">✗ Gagal mengirim email. Silakan coba lagi.</div>';
+          sendBtn.textContent = '📧 Kirim ke Email';
+        }
+      } catch (error) {
+        console.error('Error sending email:', error);
+        resultAlert.innerHTML = '<div class="alert alert-error">✗ Terjadi kesalahan. Silakan coba lagi.</div>';
+        sendBtn.textContent = '📧 Kirim ke Email';
+      } finally {
+        sendBtn.disabled = false;
+        // Clear alert after 5 seconds
+        setTimeout(() => {
+          resultAlert.innerHTML = '';
+        }, 5000);
+      }
+    }
+
+    function restartQuiz() {
+      currentQuestion = 0;
+      answers = [];
+      userData = { name: '', email: '' };
+      resultData = null;
+
+      document.getElementById('name').value = '';
+      document.getElementById('email').value = '';
+      document.getElementById('biodataAlert').innerHTML = '';
+
+      document.getElementById('results').classList.remove('active');
+      document.querySelector('.biodata-form').classList.add('active');
+    }
+
+    async function goToAdmin() {
+      document.querySelector('.quiz-form').classList.remove('active');
+      document.getElementById('results').classList.remove('active');
+      document.getElementById('adminContainer').classList.add('active');
+
+      try {
+        const response = await fetch(`${API_URL}/results`);
+        const results = await response.json();
+
+        const resultsContent = document.getElementById('resultsContent');
+
+        if (results.length === 0) {
+          resultsContent.innerHTML = '<div class="no-results">Belum ada hasil tes</div>';
+        } else {
+          let html = '<table class="results-table"><thead><tr><th>Nama</th><th>Email</th><th>Skor</th><th>Persentase</th><th>Tanggal</th></tr></thead><tbody>';
+
+          results.forEach(result => {
+            const badgeClass = result.percentage >= 75 ? 'high' : result.percentage >= 50 ? 'medium' : 'low';
+            const date = new Date(result.created_at).toLocaleDateString('id-ID');
+
+            html += `
+              <tr>
+                <td>${result.name}</td>
+                <td>${result.email || '-'}</td>
+                <td>${result.score}</td>
+                <td><span class="score-badge ${badgeClass}">${result.percentage}%</span></td>
+                <td>${date}</td>
+              </tr>
+            `;
+          });
+
+          html += '</tbody></table>';
+          resultsContent.innerHTML = html;
+        }
+      } catch (error) {
+        console.error('Error loading results:', error);
+        document.getElementById('resultsContent').innerHTML = '<div class="no-results">Terjadi kesalahan saat memuat data</div>';
+      }
+    }
+
+    function backToQuiz() {
+      document.getElementById('adminContainer').classList.remove('active');
+      document.getElementById('results').classList.add('active');
+    }
+
+    document.getElementById('quizForm').addEventListener('submit', submitQuiz);
+
+    // Initialize
+    loadQuestions();
+  </script>
+</body>
+</html>

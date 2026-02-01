@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  psycho-app:
+    build: .
+    container_name: psiko-ai-quiz
+    ports:
+      - "8000:8000"
+    environment:
+      - NODE_ENV=production
+      - PORT=8000
+    restart: unless-stopped
