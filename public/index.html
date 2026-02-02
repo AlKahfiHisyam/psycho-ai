@@ -687,7 +687,10 @@
     };
     let resultData = null;
 
-    const API_URL = 'http://localhost:8000/api';
+    // Use relative URL for API - works both locally and on Render
+    const API_URL = window.location.hostname === 'localhost' 
+      ? 'http://localhost:8000/api' 
+      : '/api';
     const FORMSPREE_URL = 'https://formspree.io/f/xwvblllz';
 
     // Personality types and descriptions
